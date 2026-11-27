@@ -1,3 +1,28 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Маркер · Карпатський маршрут</title>
-<style>html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}img{height:92vh;width:auto;max-width:96vw;object-fit:contain;image-rendering:auto}</style>
-<img src="marker.png" alt="Маркер"><script>addEventListener("click",()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()})</script></html>
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Карпатський маршрут · AR-маркер</title>
+<style>
+html,body{margin:0;height:100%;background:#050b08;color:#F4F1E8;font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center;gap:5vw;padding:0 4vw;box-sizing:border-box}
+#photo{height:94vh;width:auto;max-width:60vw;object-fit:contain;display:block;box-shadow:0 0 0 1px #0f2a20}
+#side{width:min(26vw,320px);text-align:center}
+#qr{background:#fff;padding:14px;border-radius:14px;display:inline-block;line-height:0}
+#qr svg,#qr img{width:min(22vw,260px);height:auto}
+h1{font-size:clamp(15px,1.6vw,22px);margin:0 0 6px;color:#E9B44C;letter-spacing:.02em}
+ol{text-align:left;font-size:clamp(12px,1.15vw,16px);line-height:1.5;padding-left:1.2em;margin:18px 0 0;color:#cfd8d2}
+small{display:block;margin-top:14px;opacity:.55;font-size:12px}
+@media (max-aspect-ratio:1/1){#side{display:none}}
+</style>
+<div id="wrap"><img id="photo" src="marker.png" alt="Маркер">
+<div id="side"><h1>AR «Карпатський маршрут»</h1><div id="qr"></div>
+<ol><li>Скануйте QR-код камерою телефона й відкрийте посилання.</li><li>Дозвольте камеру.</li><li>Наведіть телефон на фото зліва з відстані 30–50 см.</li></ol>
+<small id="u"></small></div></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+(async()=>{
+  const q=new URLSearchParams(location.search); let url=q.get("url");
+  if(!url){ try{ const r=await (await fetch("info.json",{cache:"no-store"})).json(); if(r&&r.ip) url=`https://${r.ip}:${r.https_port}/index.html`; }catch(e){} }
+  if(!url){ url=new URL("index.html",location.href).href; }
+  const qr=qrcode(0,"M"); qr.addData(url); qr.make(); document.getElementById("qr").innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true});
+  document.getElementById("u").textContent=url;
+})();
+addEventListener("click",e=>{ if(e.target.id==="photo"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); }});
+</script></html>
